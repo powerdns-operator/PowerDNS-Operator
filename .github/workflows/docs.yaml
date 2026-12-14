@@ -12,6 +12,11 @@ permissions:
     contents: write
     pages: write
 
+# Only one Pages deployment at a time. A running deployment is not cancelled.
+concurrency:
+    group: pages
+    cancel-in-progress: false
+
 jobs:
   build_mkdocs:
     runs-on: ubuntu-latest
@@ -49,7 +54,11 @@ jobs:
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
             path: '.'
+            # One artifact name per attempt, so a re-run does not find the artifact of an older attempt.
+            name: github-pages-${{ github.run_attempt }}
       - name: Deploy to GitHub Pages
         # This action is used to deploy Actions artifacts to GitHub Pages.
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+            artifact_name: github-pages-${{ github.run_attempt }}
